@@ -1,10 +1,10 @@
 
 using System.Collections;
 using UnityEngine;
+using UnityEngine.Events;
 
 public class BellWinchController : MonoBehaviour
 {
-
     [Header("Rope")]
     [SerializeField] private ConfigurableJoint _joint;
     [SerializeField] private float _minRopeLength = 1f;
@@ -15,12 +15,18 @@ public class BellWinchController : MonoBehaviour
     [SerializeField] private float _shaftRotationSpeed = 360f;
     [SerializeField] private Transform _shaft;
 
+    [Header("Events")]
+    [SerializeField] private UnityEvent _onStartWorking;
+    [SerializeField] private UnityEvent _onStopWorking;
+
     private Coroutine _stowCoroutine;
-
     private bool _isLocked;
-    public bool IsLocked => _isLocked;
-    public bool IsStowed { get; private set; } = true;
+    private bool _isWorking;
+    private bool _movedThisStep;
 
+    public bool IsLocked => _isLocked;
+    public bool IsWorking => _isWorking;
+    public bool IsStowed { get; private set; } = true;
 
     public float RopeLength => _joint.linearLimit.limit;
     public float MinRopeLength => _minRopeLength;
@@ -51,8 +57,9 @@ public class BellWinchController : MonoBehaviour
 
     public void SetStowed(bool stowed)
     {
-        if (_isLocked) return;
-            
+        if (_isLocked)
+            return;
+
         IsStowed = stowed;
 
         if (_stowCoroutine != null)
@@ -94,6 +101,7 @@ public class BellWinchController : MonoBehaviour
     private float ChangeRopeLength(float delta, float minLength)
     {
         float currentLength = RopeLength;
+
         float newLength = Mathf.Max(
             minLength,
             currentLength + delta
@@ -109,6 +117,9 @@ public class BellWinchController : MonoBehaviour
         _joint.linearLimit = limit;
 
         RotateShaft(actualDelta);
+        StartWorking();
+
+        _movedThisStep = true;
 
         return actualDelta;
     }
@@ -120,5 +131,36 @@ public class BellWinchController : MonoBehaviour
             delta * _shaftRotationSpeed,
             Space.Self
         );
+    }
+
+    private void StartWorking()
+    {
+        if (_isWorking)
+            return;
+
+        _isWorking = true;
+        _onStartWorking?.Invoke();
+    }
+
+    private void StopWorking()
+    {
+        if (!_isWorking)
+            return;
+
+        _isWorking = false;
+        _onStopWorking?.Invoke();
+    }
+
+    private void FixedUpdate()
+    {
+        if (!_movedThisStep)
+            StopWorking();
+
+        _movedThisStep = false;
+    }
+
+    private void OnDisable()
+    {
+        StopWorking();
     }
 }

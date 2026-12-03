@@ -22,11 +22,14 @@ public class RaycastAlignerNoOverlap : MonoBehaviour
 
     void PositionRaycast()
     {
-        Vector3 randomPos = new Vector3
-        (Random.Range(-spawnRadius, spawnRadius), transform.position.y, Random.Range(-spawnRadius, spawnRadius));
-        
-        
-        
+        Vector3 randomPos = new Vector3(
+        transform.position.x + Random.Range(-spawnRadius, spawnRadius),
+        transform.position.y,
+        transform.position.z + Random.Range(-spawnRadius, spawnRadius)
+        );
+
+
+
         RaycastHit hit;
 
         if (Physics.Raycast(randomPos, Vector3.down, out hit, raycastDistance))
@@ -51,7 +54,7 @@ public class RaycastAlignerNoOverlap : MonoBehaviour
     {
         int randomIndex = Random.Range(0, itemsToPickFrom.Length);
         rotationToSpawn = Quaternion.Euler(0, Random.Range(360, 0), 0);
-        GameObject clone = Instantiate(itemsToPickFrom[randomIndex], positionToSpawn, rotationToSpawn);
+        GameObject clone = Instantiate(itemsToPickFrom[randomIndex], positionToSpawn, rotationToSpawn, transform);
     }
     // void SpawnTrees()
     // {
@@ -60,4 +63,39 @@ public class RaycastAlignerNoOverlap : MonoBehaviour
     //         PositionRaycast();
     //     }
     // }
+
+
+
+
+    private void OnDrawGizmosSelected()
+    {
+        // Spawn area
+        Gizmos.color = Color.green;
+
+        Vector3 center = transform.position;
+        Vector3 size = new Vector3(
+            spawnRadius * 2f,
+            0f,
+            spawnRadius * 2f
+        );
+
+        Gizmos.DrawWireCube(center, size);
+
+        // Raycast distance
+        Gizmos.color = Color.yellow;
+
+        Gizmos.DrawLine(
+            center,
+            center + Vector3.down * raycastDistance
+        );
+
+        // Overlap box size
+        Gizmos.color = Color.red;
+
+        Gizmos.DrawWireCube(
+            center,
+            Vector3.one * overlapTestBoxSize * 2f
+        );
+    }
+
 }
