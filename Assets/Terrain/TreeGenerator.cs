@@ -45,7 +45,6 @@ public class RaycastAlignerNoOverlap : MonoBehaviour
             {
                 Pick(hit.point, spawnRotation);
                 numberoftrees -= 1;
-                Debug.Log(numberoftrees);
             }
         }
     }
